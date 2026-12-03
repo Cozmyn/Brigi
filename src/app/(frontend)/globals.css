@@ -566,3 +566,13 @@ h3 {font-size:clamp(17px,1.8vw,22px);font-weight:750}
 .article-next .resource-card-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
 .inner-page .inner-hero>.ai-illustration {max-width:780px;margin-top:18px}
 @media(max-width:760px){.article-actions,.article-next .resource-card-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the desktop introduction compact without clipping CMS text. */
+@media (min-width:1051px) {
+  .hero.redesigned-hero {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hero.redesigned-hero .hero-copy {padding:16px 24px 16px 0}
+  .hero.redesigned-hero .hero-title {font-size:clamp(34px,3.2vw,45px)}
+  .hero.redesigned-hero .hero-service-label {margin-top:9px}
+  .hero.redesigned-hero .hero-actions {margin-top:13px}
+  .hero.redesigned-hero .hero-trust {margin-top:10px}
+}
