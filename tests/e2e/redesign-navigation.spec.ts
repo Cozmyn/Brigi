@@ -4,6 +4,7 @@ for (const locale of ['ro','en'] as const) {
   test('shared navigation, hubs and planning routes: '+locale, async ({page,request})=>{
     const prefix=locale==='en'?'/en':''
     const hubs=locale==='en'?['events','portfolio','resources','faq']:['evenimente','portofoliu','resurse','intrebari-frecvente']
+    const checked=new Set<string>()
     for (const width of [360,1440]) {
       await page.setViewportSize({width,height:900})
       for (const path of [...hubs.map(h=>prefix+'/'+h),prefix+'/instrumente/planner',prefix+'/ghiduri',prefix+'/video']) {
@@ -16,7 +17,7 @@ for (const locale of ['ro','en'] as const) {
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
         const paths=await page.locator('footer.global-footer a[href^="/"]').evaluateAll(els=>Array.from(new Set(els.map(e=>(e as HTMLAnchorElement).getAttribute('href')!.split('#')[0]).filter(Boolean))))
         for(const target of paths) {
-          expect((await request.get(target)).status(),target).toBeLessThan(400)
+          if (!checked.has(target)) { checked.add(target); expect((await request.get(target)).status(),target).toBeLessThan(400) }
         }
       }
     }

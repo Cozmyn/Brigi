@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Breadcrumbs } from './Breadcrumbs'
 import { RelatedNavigation } from './RelatedNavigation'
 import { notFound } from 'next/navigation'
 import {
@@ -46,6 +47,7 @@ export async function VideoHubPage({ locale }: { locale: VideoLocale }) {
   const en = locale === 'en'
   return <Shell locale={locale}>
     <section className="inner-hero">
+      <Breadcrumbs locale={locale} parents={[{label:en?'Portfolio':'Portofoliu',href:en?'/en/portfolio':'/portofoliu'}]} title={en?'Recordings':'Video live'}/>
       <p className="eyebrow">Brigitta / {en ? 'Recordings' : 'Înregistrări'}</p>
       <h1>{en ? 'Hear the real performance.' : 'Ascultă interpretarea reală.'}</h1>
       <p className="intro">{en

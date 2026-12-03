@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { NavigationGroup } from '@/lib/navigation'
 import type { Locale } from '@/lib/site'
 
@@ -11,10 +11,10 @@ export function NavigationMenu({groups, home, booking, locale, availability}: {
   const en = locale === 'en'
   const pathname = usePathname()
   const root = useRef<HTMLDivElement>(null)
-  function closeMenus() {
+  const closeMenus = useCallback(() => {
     root.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(d => { d.open = false })
-  }
-  useEffect(() => { closeMenus() }, [pathname])
+  },[])
+  useEffect(() => { closeMenus() }, [pathname,closeMenus])
   useEffect(() => {
     const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) closeMenus() }
     const escape = (e: KeyboardEvent) => {
@@ -25,7 +25,7 @@ export function NavigationMenu({groups, home, booking, locale, availability}: {
     document.addEventListener('pointerdown', outside)
     document.addEventListener('keydown', escape)
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
-  }, [])
+  }, [closeMenus])
   const isCurrent = (href: string) => !href.includes('#') && pathname === href
   const link = (item: {label: string; href: string}) => <Link key={item.href} href={item.href}
     aria-current={isCurrent(item.href) ? 'page' : undefined} onClick={closeMenus}>{item.label}</Link>

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { RepertoireSearch } from './RepertoireSearch'
 import { Breadcrumbs } from './Breadcrumbs'
 import { AIVisual, eventVisual } from './AIVisual'
 import { RelatedNavigation } from './RelatedNavigation'
@@ -78,19 +79,7 @@ export function ContentPage({ page, content: c, video }: { page: EditorialPage; 
                 ))}
               </ul>
               {c.songs.length > 0 && (
-                <div className="song-list">
-                  <h2>Selecție din repertoriu</h2>
-                  <ul>
-                    {c.songs.map((x) => (
-                      <li key={x.song + x.originalArtist}>
-                        <strong>{x.song}</strong>
-                        <span>
-                          {x.originalArtist} · {x.category}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <RepertoireSearch songs={c.songs}/>
               )}
             </>
           )}

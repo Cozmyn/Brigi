@@ -88,10 +88,10 @@ export const getSiteNavigation = cache(async (locale: Locale = 'ro') => {
   ].map(group => ({...group, links: uniqueLinks(group.links)}))
   // CMS custom links must point to a real published route. Keep any additional
   // public editorial pages discoverable in the global menu, not as orphan pages.
-  const allowed = new Set(groups.flatMap(g => g.links.map(x => x.href)))
   for (const item of c.navigation) {
-    if (allowed.has(item.href) || publicPages.some(p => prefix + '/' + p.slug === item.href)) {
-      if (!groups.some(g => g.links.some(x => x.href === item.href))) groups[2].links.push(item)
+    if (publicPages.some(p => prefix + '/' + p.slug === item.href)) {
+      const existing = groups.flatMap(g => g.links).find(x => x.href === item.href)
+      if (existing && item.label.trim()) existing.label = item.label
     }
   }
   return { home, booking, hubs, groups, services, tools, guideLink, recordingsLink,

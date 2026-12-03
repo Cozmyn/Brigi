@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { AIVisual } from './AIVisual'
+import { Breadcrumbs } from './Breadcrumbs'
 import { RelatedNavigation } from './RelatedNavigation'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { getSiteContent } from '@/lib/cms'
@@ -48,8 +50,8 @@ export async function guideHubMetadata(locale: ArticleLocale) {
 
 export async function GuideHubPage({ locale }: { locale: ArticleLocale }) {
   const articles = await getPublicArticles(locale)
-  return <GuideShell locale={locale}><section className="inner-hero">
-    <p className="eyebrow">Brigitta / {locale === 'en' ? 'Guides' : 'Ghiduri'}</p>
+  return <GuideShell locale={locale}><section className="inner-hero"><Breadcrumbs locale={locale} parents={[{label:locale==='en'?'Resources':'Resurse',href:locale==='en'?'/en/resources':'/resurse'}]} title={locale==='en'?'Guides':'Ghiduri'}/>
+    <p className="eyebrow">Brigitta / {locale === 'en' ? 'Guides' : 'Ghiduri'}</p><div className="hub-hero-grid"><div>
     <h1>{locale === 'en' ? 'Music and event planning guides' : 'Ghiduri muzică pentru nuntă și evenimente'}</h1>
     <p>{locale === 'en'
       ? 'Compare live singers, DJs and bands, plan the evening and learn which details shape a personal quote.'
@@ -57,10 +59,10 @@ export async function GuideHubPage({ locale }: { locale: ArticleLocale }) {
     <Link href={locale === 'en' ? '/en/booking' : '/rezervare'} className="text-link">
       {locale === 'en' ? 'Ask about your event' : 'Verifică disponibilitatea pentru eveniment'} ↗
     </Link>
-  </section><section className="section editorial-body">
+  </div><AIVisual kind="planning" locale={locale}/></div></section><section className="section editorial-body">
     {!articles.length && <p>{locale === 'en' ? 'No approved guides have been published yet.' : 'Nu există încă ghiduri aprobate și publicate.'}</p>}
     {articles.map((article) => <article className="editorial-section" key={article.id}>
-      <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)' }}><Link href={article.path}>{article.title}</Link></h2>
+      <h2><Link href={article.path}>{article.title}</Link></h2>
       <p>{article.summary}</p>
     </article>)}
   </section></GuideShell>

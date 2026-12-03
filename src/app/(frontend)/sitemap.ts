@@ -136,12 +136,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: new URL(en, siteURL).href, ...(languages ? { alternates: { languages } } : {}) },
     ]
   })
+  const englishContent = await getSiteContent('en')
   const publicRo = pages.filter((page) => publicPage(page, 'ro', Boolean(c.media.length)))
-  const publicEn = english.filter((page) => publicPage(page, 'en', Boolean(c.media.length)))
+  const publicEn = english.filter((page) => publicPage(page, 'en', Boolean(englishContent.media.length)))
   const homeLanguages = verifiedStaticPair('/', '/en', home, englishHome)
   const bookingLanguages = verifiedStaticPair('/rezervare', '/en/booking')
   const hubEntries: MetadataRoute.Sitemap = []
-  const englishContent = await getSiteContent('en')
   const roPortfolio = Boolean((c.visibility?.media !== false && (roVideos.length || c.media.length)) || entityLists.ro['case-studies'].length)
   const enPortfolio = Boolean((englishContent.visibility?.media !== false && (enVideos.length || englishContent.media.length)) || entityLists.en['case-studies'].length)
   for (const [ro,en,roReady,enReady] of [

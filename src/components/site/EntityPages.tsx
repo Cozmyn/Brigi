@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Breadcrumbs } from './Breadcrumbs'
 import { RelatedNavigation } from './RelatedNavigation'
 import { notFound } from 'next/navigation'
 import type { ArticleImage } from '@/lib/article-references'
@@ -50,7 +51,7 @@ export function entityDetailRoute(kind: EntityKind, locale: EntityLocale) {
         { lineup: 'Componență', suitableFor: 'Contexte potrivite', technicalRequirements: 'Cerințe tehnice', relationshipDescription: 'Colaborarea noastră',
           context: 'Context', approach: 'Abordare', outcome: 'Rezultat', evidenceSummary: 'Dovezi' }
       return <Shell locale={locale}><article><header className="inner-hero">
-        <nav aria-label={locale === 'en' ? 'Breadcrumb' : 'Fir de navigare'}><Link href={entityHubPath(kind, locale)}>{entityLabels[kind][locale]}</Link></nav>
+        <Breadcrumbs locale={locale} parents={[{label:entityLabels[kind][locale],href:entityHubPath(kind,locale)}]} title={doc.title}/>
         <h1>{doc.title}</h1><p>{doc.summary}</p>
         <p>{locale === 'en' ? 'Reviewed by' : 'Verificat de'}: {doc.reviewer} · <time dateTime={doc.reviewedAt}>{doc.reviewedAt?.slice(0, 10)}</time></p>
       </header><div className="section editorial-body">
@@ -83,7 +84,7 @@ export function entityHubRoute(kind: EntityKind, locale: EntityLocale) {
     },
     Page: async () => {
       const docs = await getPublicEntities(kind, locale)
-      return <Shell locale={locale}><section className="inner-hero"><h1>{entityLabels[kind][locale]}</h1></section><section className="section editorial-body">
+      return <Shell locale={locale}><section className="inner-hero"><Breadcrumbs locale={locale} title={entityLabels[kind][locale]}/><h1>{entityLabels[kind][locale]}</h1></section><section className="section editorial-body">
         {!docs.length && <p>{locale === 'en' ? 'No approved resources have been published yet.' : 'Nu există încă resurse aprobate și publicate.'}</p>}
         {docs.map((entity) => <article className="editorial-section" key={entity.document.id}><h2><Link href={entity.path}>{entity.document.title}</Link></h2><p>{entity.document.summary}</p></article>)}
       </section></Shell>

@@ -12,7 +12,7 @@ const description: Record<VisualKind, [string,string]> = {
 }
 export function eventVisual(slug: string): VisualKind {
   if (/nunt|wedding|ceremon/.test(slug)) return 'wedding'
-  if (/botez|christen/.test(slug)) return 'baptism'
+  if (/botez|christen|baptism/.test(slug)) return 'baptism'
   if (/corporate/.test(slug)) return 'corporate'
   if (/privat|anivers|anniversary|party/.test(slug)) return 'private'
   return 'stage'

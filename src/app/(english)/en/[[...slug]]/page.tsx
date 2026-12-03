@@ -5,6 +5,8 @@ import { getCMS, getHomeSEO, getPublicPages, getSiteContent } from '@/lib/cms'
 import { pageMetadata, jsonLD, structuredData } from '@/lib/seo'
 import { verifiedStaticPair } from '@/lib/hreflang'
 import { publishedPageLanguagePair } from '@/lib/public-page-alternates'
+import { AIVisual,eventVisual } from '@/components/site/AIVisual'
+import { RepertoireSearch } from '@/components/site/RepertoireSearch'
 import { HomePage } from '@/components/site/HomePage'
 import { RelatedNavigation } from '@/components/site/RelatedNavigation'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
@@ -64,7 +66,7 @@ export default async function EnglishPage({ params, searchParams }: Props) {
   const graph = structuredData(
     `/en${slug ? `/${slug}` : ''}`,
     page?.title || 'Brigitta / Live vocalist',
-    page?.faqs || false,
+    !slug ? c.faqs.slice(0,5) : page?.faqs || false,
     c,
     Boolean(page?.showPackages) || !slug,
     !slug || slug === 'booking' || page?.type === 'service' || Boolean(page?.showPackages),
@@ -79,12 +81,12 @@ export default async function EnglishPage({ params, searchParams }: Props) {
           <article className="inner-page">
             <section className="inner-hero">
               <Breadcrumbs locale="en" title={page.title} parents={page.type==='service'?[{label:'Events',href:'/en/events'}]:[]}/>
-              <p className="eyebrow">Brigitta / Live vocalist</p>
+              <div className={page.type==='service'?'hub-hero-grid':undefined}><div><p className="eyebrow">Brigitta / Live vocalist</p>
               <h1>{page.h1}</h1>
               <p className="intro">{page.intro}</p>
               <Link className="text-link" href="/en/booking">
                 {page.ctaLabel || 'Check availability'} ↗
-              </Link>
+              </Link></div>{page.type==='service' && <AIVisual kind={eventVisual(page.slug)} locale="en" photo={page.sections.find(x=>x.image?.src)?.image}/>}</div>
             </section>
             <div className="section editorial-body">
               {page.sections.map((s, i) => (
@@ -97,6 +99,7 @@ export default async function EnglishPage({ params, searchParams }: Props) {
                 </section>
               ))}
               {!!page.richText && <RichText data={page.richText} />}
+              {page.type==='repertoire' && c.songs.length>0 && <RepertoireSearch songs={c.songs} locale="en"/>}
               {page.faqs.map((f) => (
                 <details key={f.question}>
                   <summary>{f.question}</summary>
@@ -120,6 +123,7 @@ export default async function EnglishPage({ params, searchParams }: Props) {
         ) : null}
         <section className="section booking-section">
           <div className="booking-intro">
+            {slug==='booking' && <Breadcrumbs locale="en" title="Contact and availability"/>}
             {slug === 'booking' ? <h1>{c.booking.title}</h1> : <h2>{c.booking.title}</h2>}
             <p>{c.booking.description}</p>
             {c.artist.phone && (

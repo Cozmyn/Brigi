@@ -30,7 +30,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLD(
-            structuredData('/', 'Brigitta · Solistă vocală pentru evenimente', true, c),
+            structuredData('/', 'Brigitta · Solistă vocală pentru evenimente', c.faqs.slice(0,5), c),
           ),
         }}
       />

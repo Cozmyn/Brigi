@@ -37,6 +37,9 @@ export const Pages: CollectionConfig = {
               'termeni',
               'solista-nunta',
               'solista-evenimente-corporate',
+              'evenimente', 'portofoliu', 'resurse', 'intrebari-frecvente',
+              'events', 'portfolio', 'resources', 'faq', 'booking',
+              'ghiduri', 'instrumente', 'video', 'formate', 'parteneri', 'studii-de-caz',
             ].includes(v)) ||
           'Slug simplu, fără /, spații sau rute rezervate.'
         )
