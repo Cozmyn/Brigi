@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { AIVisual } from './AIVisual'
+import { GuideCard } from './GuideCard'
+import { Breadcrumbs } from './Breadcrumbs'
+import { RelatedNavigation } from './RelatedNavigation'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { getSiteContent } from '@/lib/cms'
 import { getPublicArticle, getPublicArticles, type ArticleLocale } from '@/lib/public-articles'
@@ -28,25 +32,8 @@ function ArticleFigure({ image }: { image: ArticleImage }) {
   </figure>
 }
 
-function GuideShell({ locale, children }: { locale: ArticleLocale; children: ReactNode }) {
-  const home = locale === 'en' ? '/en' : '/'
-  const hub = locale === 'en' ? '/en/ghiduri' : '/ghiduri'
-  const booking = locale === 'en' ? '/en/booking' : '/rezervare'
-  return <>
-    <header className="site-header">
-      <Link className="wordmark" href={home}>BRIGITTA<span className="brand-dot" /></Link>
-      <nav aria-label={locale === 'en' ? 'Guides navigation' : 'Navigare ghiduri'}>
-        <Link href={hub}>{locale === 'en' ? 'Guides' : 'Ghiduri'}</Link>
-      </nav>
-      <Link className="header-cta" href={booking}>{locale === 'en' ? 'Check availability' : 'Verifică disponibilitatea'}</Link>
-    </header>
-    <main id="main">{children}</main>
-    <footer className="site-footer"><nav aria-label={locale === 'en' ? 'Footer' : 'Subsol'}>
-      <Link href={home}>{locale === 'en' ? 'Home' : 'Acasă'}</Link>{' · '}
-      <Link href={hub}>{locale === 'en' ? 'Guides' : 'Ghiduri'}</Link>{' · '}
-      <Link href="/confidentialitate">{locale === 'en' ? 'Privacy notice (RO)' : 'Confidențialitate'}</Link>
-    </nav></footer>
-  </>
+function GuideShell({locale, children}: {locale:ArticleLocale;children:ReactNode}) {
+  return <main id="main">{children}<RelatedNavigation locale={locale} context="resource"/></main>
 }
 
 export async function guideHubMetadata(locale: ArticleLocale) {
@@ -64,8 +51,8 @@ export async function guideHubMetadata(locale: ArticleLocale) {
 
 export async function GuideHubPage({ locale }: { locale: ArticleLocale }) {
   const articles = await getPublicArticles(locale)
-  return <GuideShell locale={locale}><section className="inner-hero">
-    <p className="eyebrow">Brigitta / {locale === 'en' ? 'Guides' : 'Ghiduri'}</p>
+  return <GuideShell locale={locale}><section className="inner-hero"><Breadcrumbs locale={locale} parents={[{label:locale==='en'?'Resources':'Resurse',href:locale==='en'?'/en/resources':'/resurse'}]} title={locale==='en'?'Guides':'Ghiduri'}/>
+    <p className="eyebrow">Brigitta / {locale === 'en' ? 'Guides' : 'Ghiduri'}</p><div className="hub-hero-grid"><div>
     <h1>{locale === 'en' ? 'Music and event planning guides' : 'Ghiduri muzică pentru nuntă și evenimente'}</h1>
     <p>{locale === 'en'
       ? 'Compare live singers, DJs and bands, plan the evening and learn which details shape a personal quote.'
@@ -73,12 +60,9 @@ export async function GuideHubPage({ locale }: { locale: ArticleLocale }) {
     <Link href={locale === 'en' ? '/en/booking' : '/rezervare'} className="text-link">
       {locale === 'en' ? 'Ask about your event' : 'Verifică disponibilitatea pentru eveniment'} ↗
     </Link>
-  </section><section className="section editorial-body">
+  </div><AIVisual kind="planning" locale={locale}/></div></section><section className="section editorial-body">
     {!articles.length && <p>{locale === 'en' ? 'No approved guides have been published yet.' : 'Nu există încă ghiduri aprobate și publicate.'}</p>}
-    {articles.map((article) => <article className="editorial-section" key={article.id}>
-      <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)' }}><Link href={article.path}>{article.title}</Link></h2>
-      <p>{article.summary}</p>
-    </article>)}
+    <div className="resource-card-grid">{articles.map(article=><GuideCard article={article} key={article.id}/>)}</div>
   </section></GuideShell>
 }
 
@@ -112,6 +96,7 @@ export async function GuideArticlePage({ locale, slug }: { locale: ArticleLocale
       <p>{locale === 'en' ? 'Published' : 'Publicat'}: <time dateTime={article.publishedAt}>{article.publishedAt?.slice(0, 10)}</time>{' · '}
         {locale === 'en' ? 'Reviewed' : 'Revizuit'}: <time dateTime={article.reviewedAt}>{article.reviewedAt?.slice(0, 10)}</time></p>
       {separateSocial && references.socialImage && <ArticleFigure image={references.socialImage} />}
+      {!references.socialImage && !references.sectionImages.some(Boolean) && <AIVisual kind="planning" locale={locale}/>}
     </header>
     <div className="section editorial-body">
       {article.sections?.map((section, index) => <section className="editorial-section" key={index}>

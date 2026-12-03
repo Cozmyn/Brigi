@@ -148,14 +148,22 @@ export function structuredData(
         acceptedAnswer: { '@type': 'Answer', text: faq.answer },
       })),
     })
-  if (path !== '/')
+  if (path !== '/' && path !== '/en') {
+    const en = path.startsWith('/en/')
+    const prefix = en ? '/en' : ''
+    const tool = path.startsWith(prefix + '/instrumente')
+    const service = /\/(nunti-si-ceremonii|solista-botez|evenimente-corporate|evenimente-private|weddings-and-ceremonies|christenings|corporate-events|private-events)$/.test(path)
+    const parents = tool ? [
+      {name:en?'Resources':'Resurse',path:en?'/en/resources':'/resurse'},
+      ...(path === prefix+'/instrumente' ? [] : [{name:en?'Tools':'Instrumente',path:prefix+'/instrumente'}]),
+    ] : service ? [{name:en?'Events':'Evenimente',path:en?'/en/events':'/evenimente'}] : []
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Brigitta', item: siteURL },
-        { '@type': 'ListItem', position: 2, name: title, item: `${siteURL}${path}` },
-      ],
+        {name:'Brigitta',path:en?'/en':'/'}, ...parents, {name:title,path},
+      ].map((item,i)=>({'@type':'ListItem',position:i+1,name:item.name,item:new URL(item.path,siteURL).href})),
     })
+  }
   return { '@context': 'https://schema.org', '@graph': graph }
 }
 export function jsonLD(value: unknown) {

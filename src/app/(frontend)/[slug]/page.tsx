@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
+import { Breadcrumbs } from '@/components/site/Breadcrumbs'
+import { RelatedNavigation } from '@/components/site/RelatedNavigation'
 import { BookingForm } from '@/components/site/BookingForm'
 import { ContentPage } from '@/components/site/ContentPage'
 import { LegalPage } from '@/components/site/LegalPage'
-import { SiteFooter } from '@/components/site/SiteFooter'
-import { SiteHeader } from '@/components/site/SiteHeader'
 import { legalCopy } from '@/lib/site'
 import { getCMS, getPublicPages, getSiteContent } from '@/lib/cms'
 import { routeAliases } from '@/lib/editorial'
@@ -71,6 +71,7 @@ export default async function RomanianPage({
     content = (
       <section className="booking-page">
         <div className="booking-intro">
+          <Breadcrumbs title="Contact și disponibilitate"/>
           <p className="eyebrow">Contact / Booking</p>
           <h1>{c.booking.title}</h1>
           <p>{c.booking.description}</p>
@@ -136,9 +137,7 @@ export default async function RomanianPage({
   }
   return (
     <>
-      <SiteHeader />
-      <main id="main">{content}</main>
-      <SiteFooter />
+      <main id="main">{content}{slug === 'rezervare' && <RelatedNavigation current="/rezervare"/>}</main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -1,4 +1,8 @@
 import Link from 'next/link'
+import { RepertoireSearch } from './RepertoireSearch'
+import { Breadcrumbs } from './Breadcrumbs'
+import { AIVisual, eventVisual } from './AIVisual'
+import { RelatedNavigation } from './RelatedNavigation'
 import { RichText } from './RichText'
 import type { EditorialPage } from '@/lib/editorial'
 import type { SiteContent } from '@/lib/site'
@@ -13,17 +17,15 @@ export function ContentPage({ page, content: c, video }: { page: EditorialPage; 
   return (
     <article className="inner-page">
       <section className="inner-hero">
-        <nav className="breadcrumbs" aria-label="Fir de navigare">
-          <Link href="/">Brigitta</Link>
-          <span aria-hidden="true">/</span>
-          <span>{page.title}</span>
-        </nav>
+        <Breadcrumbs title={page.title} parents={page.type==='service' || page.type==='location' ? [{label:'Evenimente',href:'/evenimente'}] : []}/>
+        <div className={page.type==='service'?'hub-hero-grid':undefined}><div>
         <p className="eyebrow">Brigitta / Solistă vocală</p>
         <h1>{page.h1}</h1>
         <p className="intro">{page.intro}</p>
         <TrackedLink className="text-link" href="/rezervare">
           {page.ctaLabel || c.cta.availability} ↗
         </TrackedLink>
+        </div>{page.type==='service' && <AIVisual kind={eventVisual(page.slug)} photo={page.sections.find(x=>x.image?.src)?.image}/>}</div>
       </section>
       {page.type === 'service' && video && <ServiceVideoProof video={video} />}
       <div className="editorial-layout section">
@@ -77,19 +79,7 @@ export function ContentPage({ page, content: c, video }: { page: EditorialPage; 
                 ))}
               </ul>
               {c.songs.length > 0 && (
-                <div className="song-list">
-                  <h2>Selecție din repertoriu</h2>
-                  <ul>
-                    {c.songs.map((x) => (
-                      <li key={x.song + x.originalArtist}>
-                        <strong>{x.song}</strong>
-                        <span>
-                          {x.originalArtist} · {x.category}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <RepertoireSearch songs={c.songs}/>
               )}
             </>
           )}
@@ -133,6 +123,7 @@ export function ContentPage({ page, content: c, video }: { page: EditorialPage; 
           </div>
         </section>
       )}
+      <RelatedNavigation current={`/${page.slug}`} context={page.type==='service'?'service':'general'}/>
       <section className="final-cta">
         <p className="eyebrow">Booking / Brigitta</p>
         <h2>

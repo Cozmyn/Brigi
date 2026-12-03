@@ -62,6 +62,13 @@ describe('production sitemap localization', () => {
     expect(find('/rezervare')?.alternates?.languages).toEqual({
       'ro-RO': 'https://example.test/rezervare', 'en-GB': 'https://example.test/en/booking',
     })
+    for (const [ro,en] of [['/evenimente','/en/events'],['/resurse','/en/resources']]) {
+      const pair={'ro-RO':'https://example.test'+ro,'en-GB':'https://example.test'+en}
+      expect(find(ro)?.alternates?.languages).toEqual(pair)
+      expect(find(en)?.alternates?.languages).toEqual(pair)
+    }
+    expect(find('/portofoliu')).toBeUndefined()
+    expect(find('/en/portfolio')).toBeUndefined()
     for (const suffix of ['', '/planner', '/comparator', '/estimator']) {
       const ro = '/instrumente' + suffix
       const en = '/en/instrumente' + suffix

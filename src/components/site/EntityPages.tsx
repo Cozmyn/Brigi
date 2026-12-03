@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Breadcrumbs } from './Breadcrumbs'
+import { RelatedNavigation } from './RelatedNavigation'
 import { notFound } from 'next/navigation'
 import type { ArticleImage } from '@/lib/article-references'
 import { readApprovedArticleImage } from '@/lib/article-references'
-import { getPublicArticles } from '@/lib/public-articles'
-import { getPublicVideos } from '@/lib/public-videos'
-import { entityHubPath, entityLabels, entityMetadata, entityIsIndexable, entityNavigation, entityReferences, entityStructuredData,
+import { entityHubPath, entityLabels, entityMetadata, entityIsIndexable, entityReferences, entityStructuredData,
   getPublicEntities, getPublicEntity, type EntityKind, type EntityLocale, type PublicEntity } from '@/lib/public-entities'
 import { pageMetadata, jsonLD } from '@/lib/seo'
 import { verifiedHubPair, verifiedLanguagePair } from '@/lib/hreflang'
@@ -15,25 +15,10 @@ function Figure({ image }: { image: ArticleImage }) {
     sizes="(max-width: 760px) 100vw, 900px" style={{ width: '100%', maxWidth: 900, height: 'auto' }} />
     {(image.caption || image.credit) && <figcaption>{[image.caption, image.credit].filter(Boolean).join(' · ')}</figcaption>}</figure>
 }
-async function Shell({ locale, children }: { locale: EntityLocale; children: ReactNode }) {
-  const links = await entityNavigation(locale)
-  return <><header className="site-header"><Link className="wordmark" href={locale === 'en' ? '/en' : '/'}>BRIGITTA</Link>
-    <Link className="header-cta" href={locale === 'en' ? '/en/booking' : '/rezervare'}>{locale === 'en' ? 'Check availability' : 'Verifică disponibilitatea'}</Link></header>
-    <main id="main">{children}</main><footer className="section"><nav aria-label={locale === 'en' ? 'Resources' : 'Resurse'}>
-      {links.map((link) => <Link key={link.href} href={link.href} style={{ marginRight: 20 }}>{link.label}</Link>)}
-    </nav></footer></>
+function Shell({locale, children}: {locale:EntityLocale;children:ReactNode}) {
+  return <main id="main">{children}<RelatedNavigation locale={locale} context="general"/></main>
 }
-export async function EnglishResources() {
-  const [links, guides, videos] = await Promise.all([
-    entityNavigation('en'), getPublicArticles('en'), getPublicVideos('en'),
-  ])
-  if (guides.length) links.push({ label: 'Guides', href: '/en/ghiduri' })
-  if (videos.length) links.push({ label: 'Recordings', href: '/en/video' })
-  if (!links.length) return null
-  return <footer className="section"><nav aria-label="Explore resources">
-    {links.map((link) => <Link key={link.href} href={link.href} style={{ marginRight: 20 }}>{link.label}</Link>)}
-  </nav></footer>
-}
+
 function localized(entity: PublicEntity) {
   return { id: entity.document.id, locale: entity.locale, path: entity.path, seo: entity.document.seo }
 }
@@ -66,7 +51,7 @@ export function entityDetailRoute(kind: EntityKind, locale: EntityLocale) {
         { lineup: 'Componență', suitableFor: 'Contexte potrivite', technicalRequirements: 'Cerințe tehnice', relationshipDescription: 'Colaborarea noastră',
           context: 'Context', approach: 'Abordare', outcome: 'Rezultat', evidenceSummary: 'Dovezi' }
       return <Shell locale={locale}><article><header className="inner-hero">
-        <nav aria-label={locale === 'en' ? 'Breadcrumb' : 'Fir de navigare'}><Link href={entityHubPath(kind, locale)}>{entityLabels[kind][locale]}</Link></nav>
+        <Breadcrumbs locale={locale} parents={[{label:entityLabels[kind][locale],href:entityHubPath(kind,locale)}]} title={doc.title}/>
         <h1>{doc.title}</h1><p>{doc.summary}</p>
         <p>{locale === 'en' ? 'Reviewed by' : 'Verificat de'}: {doc.reviewer} · <time dateTime={doc.reviewedAt}>{doc.reviewedAt?.slice(0, 10)}</time></p>
       </header><div className="section editorial-body">
@@ -99,7 +84,7 @@ export function entityHubRoute(kind: EntityKind, locale: EntityLocale) {
     },
     Page: async () => {
       const docs = await getPublicEntities(kind, locale)
-      return <Shell locale={locale}><section className="inner-hero"><h1>{entityLabels[kind][locale]}</h1></section><section className="section editorial-body">
+      return <Shell locale={locale}><section className="inner-hero"><Breadcrumbs locale={locale} title={entityLabels[kind][locale]}/><h1>{entityLabels[kind][locale]}</h1></section><section className="section editorial-body">
         {!docs.length && <p>{locale === 'en' ? 'No approved resources have been published yet.' : 'Nu există încă resurse aprobate și publicate.'}</p>}
         {docs.map((entity) => <article className="editorial-section" key={entity.document.id}><h2><Link href={entity.path}>{entity.document.title}</Link></h2><p>{entity.document.summary}</p></article>)}
       </section></Shell>
