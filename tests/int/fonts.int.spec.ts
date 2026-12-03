@@ -37,6 +37,11 @@ describe('vendored font integrity and integration', () => {
     }
   })
 
+  it.each([['PlusJakartaSans.ttf','0cb13a998ed525ba226d911b10d6c4c4f923a961'],['PlusJakartaSans-Italic.ttf','82b042caaaf271beb9e3cbd95ba4741a3d5b8926'],['PlusJakartaSans-OFL.txt','ea69b0ca12a02556c436680ea0a159efb7a748fa']])('verifies new local Plus Jakarta Sans bytes: %s',(filename,sha)=>{
+    const bytes=readFileSync('src/assets/fonts/'+filename)
+    expect(createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex')).toBe(sha)
+  })
+
   it('shares a local-only font module across both public layouts', () => {
     const fontModuleSource = readFileSync('src/lib/fonts.ts', 'utf8')
     expect(fontModuleSource).toContain("from 'next/font/local'")

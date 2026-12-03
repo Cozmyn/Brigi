@@ -9,8 +9,8 @@ export function HomepageResources({guides,cases,locale='ro'}: {guides:PublicArti
   if (!guides.length && !cases.length) return null
   return <section className="section homepage-resources">
     <div className="section-heading split-heading"><div><p className="eyebrow">{en?'Discover more':'Descoperă mai mult'}</p>
-      <h2 id="resources-title">{en?'Guides and experiences':'Informații care ajută'}</h2></div>
-      <Link className="text-link" href={en?'/en/resources':'/resurse'}>{en?'All resources':'Toate resursele'} →</Link></div>
+      <h2 id="resources-title">{en?'Guides and experiences':'Povești, idei și ghiduri pentru evenimentul tău'}</h2></div>
+      <Link className="text-link" href={en?'/en/ghiduri':'/ghiduri'}>{en?'All guides':'Toate ghidurile'} →</Link></div>
     <div className="resource-card-grid">
       {guides.slice(0,3).map(article=><GuideCard article={article} key={'guide-'+article.id}/>)}
       {cases.slice(0,2).map(study=><article className="resource-card" key={'case-'+study.document.id}>

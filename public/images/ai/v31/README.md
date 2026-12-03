@@ -1,0 +1,3 @@
+# BRIGITTA v3.1 AI imagery
+
+Six individual AI-generated scenes were cropped from a text-free 1536 × 1024 generated image, each at approximately 764 × 337 pixels, WebP quality 84. The panoramic hero (900 × 254) is a photographic crop from the original generated design concept, and depicts a fictional vocalist, not Brigitta. All images are labelled visibly by AIVisual; approved CMS photography takes precedence. Do not treat these illustrations as event evidence or customer testimonials. Replace the individual WebP files or select approved real photos through the existing CMS slots. No external image service is required.

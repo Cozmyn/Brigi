@@ -29,7 +29,7 @@ export async function HomePage({locale='ro'}: {locale?: Locale}) {
     <section className="hero redesigned-hero">
       <div className="hero-copy">
         <p className="eyebrow">{en ? 'Live music for your special event' : 'Muzică live pentru evenimente speciale'}</p>
-        <h1 className="hero-title"><span className="hero-name">{c.hero.title[0]}</span><br/><em>{c.hero.title[1]}</em>
+        <h1 className="hero-title"><span className="hero-name">{c.hero.title[0]}</span><br/><em>{!en && c.hero.title[1]==='Vocea unei seri.'?'O voce pentru momente memorabile.':c.hero.title[1]}</em>
           <span className="hero-service-label">{en ? 'Live vocalist for weddings and events' : 'Solistă vocală live pentru nunți și evenimente'}</span>
         </h1>
         <p className="hero-description">{c.hero.description}</p>
@@ -40,7 +40,7 @@ export async function HomePage({locale='ro'}: {locale?: Locale}) {
           </Link>
         </div>
         {c.artist.phone && <TrackedLink className="hero-phone" event="click_phone" href={`tel:${c.artist.phone.replace(/[^+\d]/g,'')}`}>{c.artist.phone}</TrackedLink>}
-        <div className="hero-trust"><span>{en ? 'Romanian & international repertoire' : 'Repertoriu românesc și internațional'}</span><span>{en ? 'Personalised programme' : 'Program adaptat evenimentului'}</span></div>
+        <div className="hero-trust"><span>{en ? 'Varied repertoire' : 'Repertoriu variat'}</span><span>{en ? 'Personalised programme' : 'Program personalizat'}</span><span>{en?'Live vocals':'Interpretare vocală live'}</span></div>
       </div>
       <ArtistVisual photo={c.photos.hero} priority locale={locale}/>
     </section>
@@ -50,14 +50,14 @@ export async function HomePage({locale='ro'}: {locale?: Locale}) {
     </div>}
     <section className="section events-section" id="evenimente">
       <div className="section-heading split-heading"><div><p className="eyebrow">{en?'Your event':'Evenimentul tău'}</p>
-        <h2>{en?'Choose the right experience':'Alege experiența potrivită'}</h2></div>
+        <h2>{en?'Choose the right experience':'Alege experiența potrivită pentru evenimentul tău'}</h2></div>
         <Link className="text-link" href={nav.hubs.events}>{en?'All events':'Toate evenimentele'} →</Link></div>
       <div className="event-card-grid">
-        {services.length ? services.map(s=><Link key={s.href} className="event-card" href={s.href}>
+        {services.length ? services.map(s=><Link key={s.href} className="event-card event-card--photo" href={s.href}>
           <AIVisual kind={eventVisual(s.page?.slug || s.href)} locale={locale} photo={s.page?.sections.find(x=>x.image?.src)?.image}/>
           <div className="event-card-copy"><h3>{s.label}</h3><p>{s.event?.description || s.page?.intro}</p>
             <span className="card-link">{en?'View details':'Descoperă serviciul'} →</span></div>
-        </Link>) : c.events.map(e=><Link key={e.id} className="event-card" href={nav.booking}>
+        </Link>) : c.events.map(e=><Link key={e.id} className="event-card event-card--photo" href={nav.booking}>
           <AIVisual kind={eventVisual(e.id==='ceremony'?'baptism':e.id)} locale={locale}/>
           <div className="event-card-copy"><h3>{e.title}</h3><p>{e.description}</p><span className="card-link">{en?'Ask about your event':'Discută despre eveniment'} →</span></div>
         </Link>)}
@@ -69,10 +69,10 @@ export async function HomePage({locale='ro'}: {locale?: Locale}) {
     <section className="section experience-section" id="experienta">
       <div className="experience-image"><ArtistVisual photo={c.photos.live} variant="live" locale={locale}/></div>
       <div className="experience-copy"><p className="eyebrow">{en?'The live experience':'Experiența live'}</p>
-        <h2>{en?'Music that fits your occasion':c.experience.title}</h2>
+        <h2>{en?'Music that fits your occasion':'Descoperă atmosfera unui eveniment cu muzică live'}</h2>
         <p>{en?c.artist.biography:c.experience.description}</p>
         {!en && <ul className="moment-list">{c.experience.moments.map(item=><li key={item}>{item}</li>)}</ul>}
-        <Link className="text-link" href={nav.hubs.portfolio}>{en?'Explore portfolio':'Descoperă portofoliul'} →</Link>
+        <div className="inline-actions"><Link className="button" href={nav.hubs.portfolio}>{en?'Explore portfolio':'Vezi portofoliul'} →</Link><Link className="text-link" href={nav.about[0]?.href || nav.booking}>{en?'About Brigitta':'Povestea Brigitta'} →</Link></div>
       </div>
     </section>
     <section className="section repertoire-section" id="repertoriu">
@@ -83,8 +83,8 @@ export async function HomePage({locale='ro'}: {locale?: Locale}) {
       </div>{!en && <ul className="repertoire-list">{c.repertoire.categories.map(x=><li key={x}>{x}</li>)}</ul>}</div>
     </section>
     <Packages content={c} locale={locale}/>
-    <section className="section artist-section">
-      <div className="artist-frame"><ArtistVisual photo={c.photos.portrait} variant="portrait" locale={locale}/></div>
+    <section className={c.photos.portrait.src?"section artist-section":"section artist-section artist-text-only"}>
+      {c.photos.portrait.src && <div className="artist-frame"><ArtistVisual photo={c.photos.portrait} variant="portrait" locale={locale}/></div>}
       <div><p className="eyebrow">{en?'About the artist':'Despre artistă'}</p><h2>{en?'Meet Brigitta':c.headings.about}</h2>
         <p>{c.artist.biography}</p><Link className="text-link" href={nav.about[0]?.href || nav.booking}>{en?'About Brigitta':'Despre Brigitta'} →</Link></div>
     </section>
@@ -93,7 +93,7 @@ export async function HomePage({locale='ro'}: {locale?: Locale}) {
         <h2>{en?'Plan your event at your own pace':'Pregătește evenimentul tău, pas cu pas'}</h2>
         <p>{en?'Free tools, no account required.':'Instrumente gratuite, fără cont, pentru programul muzical și bugetul tău.'}</p>
         <Link className="button" href={nav.hubs.resources}>{en?'Explore resources':'Explorează instrumentele'} →</Link></div>
-      <div className="resource-card-grid tools-home-links">{nav.tools.slice(1).map(item=><Link className="small-resource-card" href={item.href} key={item.href}>{item.label}<span aria-hidden="true">→</span></Link>)}</div>
+      <div className="resource-card-grid tools-home-links">{nav.tools.slice(1).map((item,i)=><Link className="small-resource-card" href={item.href} key={item.href}><span className="tool-symbol" aria-hidden="true">{['◫','▤','▥'][i]}</span><span>{item.label}<small>{en?['Plan the timeline','Estimate costs','Compare options'][i]:['Organizează programul','Calculează bugetul','Compară opțiunile'][i]}</small></span><span aria-hidden="true">→</span></Link>)}</div>
     </section>
     <HomepageResources guides={guides} cases={cases} locale={locale}/>
     {!en && <section className="section process-section"><p className="eyebrow">Cum funcționează</p><h2>{c.headings.process}</h2>

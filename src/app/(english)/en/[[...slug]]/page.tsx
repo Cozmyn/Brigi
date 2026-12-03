@@ -7,6 +7,7 @@ import { verifiedStaticPair } from '@/lib/hreflang'
 import { publishedPageLanguagePair } from '@/lib/public-page-alternates'
 import { AIVisual,eventVisual } from '@/components/site/AIVisual'
 import { RepertoireSearch } from '@/components/site/RepertoireSearch'
+import { ServiceGuideLinks } from '@/components/site/ServiceGuideLinks'
 import { HomePage } from '@/components/site/HomePage'
 import { RelatedNavigation } from '@/components/site/RelatedNavigation'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
@@ -108,6 +109,7 @@ export default async function EnglishPage({ params, searchParams }: Props) {
               ))}
             </div>
             {page.showPackages && <Packages content={c} locale="en" />}
+            {page.type==='service' && <ServiceGuideLinks page={page} locale="en"/>}
             <section className="section related-section">
               <div className="related-grid">
                 {page.related

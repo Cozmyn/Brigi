@@ -3,6 +3,8 @@
  * credentials, clients, availability, ratings, service areas or artist prices.
  * Seeds only missing CMS articles; owners can edit/unpublish them in /admin.
  */
+import { scenarioGuides } from './scenario-guides'
+
 export type EvergreenGuide = {
   slug: string
   title: string
@@ -215,4 +217,5 @@ export const evergreenGuides: EvergreenGuide[] = [
       },
     ],
   },
+  ...scenarioGuides,
 ]
