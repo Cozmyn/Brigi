@@ -54,7 +54,7 @@ export const getSiteNavigation = cache(async (locale: Locale = 'ro') => {
   const formats = hasEntity('formate')
   const cases = hasEntity('studii-de-caz')
   const partners = hasEntity('parteneri')
-  const guideLink = { label: en ? 'Guides' : 'Ghiduri', href: prefix + '/ghiduri' }
+  const guideLink = { label: en ? 'Guides and ideas' : 'Povești și ghiduri', href: prefix + '/ghiduri' }
   const recordingsLink = { label: en ? 'Live video' : 'Video live', href: prefix + '/video' }
   const tools = [
     { label: en ? 'All planning tools' : 'Toate instrumentele', href: prefix + '/instrumente' },

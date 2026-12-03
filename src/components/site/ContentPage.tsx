@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ServiceGuideLinks } from './ServiceGuideLinks'
 import { RepertoireSearch } from './RepertoireSearch'
 import { Breadcrumbs } from './Breadcrumbs'
 import { AIVisual, eventVisual } from './AIVisual'
@@ -123,6 +124,7 @@ export function ContentPage({ page, content: c, video }: { page: EditorialPage; 
           </div>
         </section>
       )}
+      {page.type==='service' && <ServiceGuideLinks page={page}/>}
       <RelatedNavigation current={`/${page.slug}`} context={page.type==='service'?'service':'general'}/>
       <section className="final-cta">
         <p className="eyebrow">Booking / Brigitta</p>

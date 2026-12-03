@@ -6,7 +6,7 @@ export function ArtistVisual({photo, variant='hero', priority=false, locale='ro'
   variant?: string; priority?: boolean; locale?: Locale
 }) {
   if (!photo.src) return <div className={`artist-visual visual-${variant} artist-ai-fallback`}>
-    <AIVisual kind="stage" locale={locale} priority={priority}/>
+    <AIVisual kind={variant==='hero'?'hero':'stage'} locale={locale} priority={priority}/>
   </div>
   return <div className={`artist-visual visual-${variant}`}>
     <Image src={photo.src} alt={photo.alt} fill priority={priority}

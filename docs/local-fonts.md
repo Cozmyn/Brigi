@@ -16,3 +16,7 @@ Build-ul obișnuit folosește fișierele din repository. Nu execută `scripts/ve
 - Capturile sunt dovezi pentru inspecție, nu un test de regresie pixel-perfect: nu există încă baseline-uri aprobate. Verificarea existenței glifelor nu certifică singură aspectul lor vizual.
 
 Nu declarați succesul build-ului, al e2e ori al revizuirii vizuale înainte de verificarea rezultatelor CI și a capturilor. Nu există deploy sau modificare a datelor prin această migrare. La rollback, revenirea la next/font/google reactivează dependența de descărcarea externă la build.
+
+## v3.1
+
+Fontul public activ este Plus Jakarta Sans, normal și italic, importat din google/fonts/ofl/plusjakartasans cu licența SIL OFL. SHA Git blob: normal 0cb13a998ed525ba226d911b10d6c4c4f923a961, italic 82b042caaaf271beb9e3cbd95ba4741a3d5b8926, licență ea69b0ca12a02556c436680ea0a159efb7a748fa. Fonturile anterioare și manifestul istoric sunt păstrate pentru compatibilitate. Titluri cu greutăți 750–800, text de corp 500. Testele Playwright continuă să verifice diacriticele și încărcarea locală.

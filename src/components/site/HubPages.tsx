@@ -69,9 +69,9 @@ export async function HubPage({locale,kind}:{locale:Locale;kind:HubKind}) {
       <section className="section"><h2>{en?'Explore services':'Descoperă serviciile'}</h2><div className="event-card-grid">
         {nav.services.length ? nav.services.map(item=>{
           const p=nav.pages.find(p=>item.href.endsWith('/'+p.slug))
-          return <Link className="event-card" key={item.href} href={item.href}><AIVisual kind={eventVisual(item.href)} locale={locale} photo={p?.sections.find(x=>x.image?.src)?.image}/>
+          return <Link className="event-card event-card--photo" key={item.href} href={item.href}><AIVisual kind={eventVisual(item.href)} locale={locale} photo={p?.sections.find(x=>x.image?.src)?.image}/>
             <div className="event-card-copy"><h3>{item.label}</h3><p>{p?.intro}</p><span className="card-link">{en?'View service':'Vezi serviciul'} →</span></div></Link>
-        }) : c.events.map(item=><Link className="event-card" key={item.id} href={nav.booking}><AIVisual kind={eventVisual(item.id==='ceremony'?'baptism':item.id)} locale={locale}/>
+        }) : c.events.map(item=><Link className="event-card event-card--photo" key={item.id} href={nav.booking}><AIVisual kind={eventVisual(item.id==='ceremony'?'baptism':item.id)} locale={locale}/>
           <div className="event-card-copy"><h3>{item.title}</h3><p>{item.description}</p><span className="card-link">{en?'Get in touch':'Discută cu noi'} →</span></div></Link>)}
       </div></section><Packages content={c} locale={locale}/>
     </>}
@@ -92,7 +92,7 @@ export async function HubPage({locale,kind}:{locale:Locale;kind:HubKind}) {
           <div className="event-card-copy"><h3>{item.label}</h3><span className="card-link">{en?'Open tool':'Deschide instrumentul'} →</span></div></Link>)}
         <Link className="event-card" href={nav.hubs.faq}><AIVisual kind="planning" locale={locale}/><div className="event-card-copy"><h3>{en?'Frequently asked questions':'Întrebări frecvente'}</h3><span className="card-link">{en?'Read answers':'Vezi răspunsurile'} →</span></div></Link>
       </div></section>
-      {guides.length>0 && <section className="section"><div className="section-heading split-heading"><h2>{en?'Useful guides':'Ghiduri utile'}</h2><Link className="text-link" href={nav.guideLink.href}>{en?'All guides':'Toate ghidurile'} →</Link></div><div className="resource-card-grid">
+      {guides.length>0 && <section className="section"><div className="section-heading split-heading"><h2>{en?'Stories and practical guides':'Povești și ghiduri practice'}</h2><Link className="text-link" href={nav.guideLink.href}>{en?'All guides':'Toate ghidurile'} →</Link></div><div className="resource-card-grid">
         {guides.map(g=><GuideCard article={g} key={g.id}/>)}
       </div></section>}
     </>}

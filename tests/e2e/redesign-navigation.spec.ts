@@ -35,7 +35,10 @@ for (const locale of ['ro','en'] as const) {
 test('AI images are visibly disclosed, local and replaceable',async ({page,request})=>{
   await page.goto('/evenimente')
   await expect(page.locator('.ai-disclosure').first()).toHaveText('Imagine generată cu AI')
-  const response=await request.get('/images/ai/event-scenes.webp')
-  expect(response.ok()).toBe(true)
-  expect(response.headers()['content-type']).toContain('image/webp')
+  for (const kind of ['hero','wedding','baptism','corporate','private','stage','planning']) {
+    const response=await request.get('/images/ai/v31/'+kind+'.webp')
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-type']).toContain('image/webp')
+    expect((await response.body()).length).toBeGreaterThan(15000)
+  }
 })
