@@ -48,11 +48,11 @@ cmp -s app.cjs "$stage/app.cjs" || fail 'Passenger launcher does not match the a
 # This does not alter CloudLinux's node_modules symlink at the application root.
 (
   cd "$stage"
-  npm ci --omit=dev --include=optional --ignore-scripts --no-audit --no-fund
+  npm --prefix "$stage" --global=false ci --omit=dev --include=optional --ignore-scripts --no-audit --no-fund
   export DOTENV_CONFIG_PATH="$root/.env"
   export BRIGI_EXPECT_COMMIT="$commit" BRIGI_CHECK_DOMAIN=true
   node runtime-check.cjs
-  node node_modules/knex/bin/cli.js --knexfile knexfile.mjs migrate:latest
+  node --input-type=module -e 'import knex from "knex"; import config from "./knexfile.mjs"; const db = knex(config); try { await db.migrate.latest(); console.log("MySQL migrations OK"); } finally { await db.destroy(); }'
   # Fresh installations get approved, source-backed guides without manual entry.
   # Idempotent: never replaces CMS edits or unpublished drafts on subsequent deploys.
   node seed-content.mjs

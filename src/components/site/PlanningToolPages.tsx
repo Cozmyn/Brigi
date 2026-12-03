@@ -1,5 +1,8 @@
 import '@/app/(frontend)/tools.css'
 import Link from 'next/link'
+import { Breadcrumbs } from './Breadcrumbs'
+import { AIVisual } from './AIVisual'
+import { RelatedNavigation } from './RelatedNavigation'
 import { pageMetadata, jsonLD, structuredData } from '@/lib/seo'
 import { verifiedStaticPair } from '@/lib/hreflang'
 import { siteContent } from '@/lib/site'
@@ -59,42 +62,25 @@ function ToolShell({ locale, kind, children }: {
   const en = locale === 'en'
   const path = planningPath(locale, kind)
   return <div className="tools-layout">
-    <header className="site-header tools-header">
-      <Link className="skip-link" href="#main">{en ? 'Skip to content' : 'Sari la conținut'}</Link>
-      <Link className="wordmark" href={en ? '/en' : '/'} aria-label="Brigitta">BRIGITTA<span className="brand-dot" /></Link>
-      <nav className="tools-nav" aria-label={en ? 'Planning tools' : 'Instrumente de planificare'}>
-        <Link aria-current={kind === 'hub' ? 'page' : undefined} href={planningPath(locale, 'hub')}>
-          {en ? 'Tools' : 'Instrumente'}</Link>
-        {categories.map((item) => <Link key={item} href={planningPath(locale, item)}
-          aria-current={kind === item ? 'page' : undefined}>{copy[locale][item].title.split(',')[0]}</Link>)}
-      </nav>
-      <Link className="header-cta" href={en ? '/en/booking' : '/rezervare'}>
-        {en ? 'Check availability' : 'Verifică disponibilitatea'} ↗
-      </Link>
-    </header>
     <main id="main">
       <section className="tools-hero">
-        <div>
+        <Breadcrumbs locale={locale} parents={[{label:en?'Resources':'Resurse',href:en?'/en/resources':'/resurse'}, ...(kind==='hub'?[]:[{label:en?'Tools':'Instrumente',href:planningPath(locale,'hub')}])]} title={copy[locale][kind].title}/>
+        <div className="hub-hero-grid"><div>
           <p className="eyebrow">{copy[locale][kind].eyebrow}</p>
           <h1>{copy[locale][kind].title}</h1>
           <p>{copy[locale][kind].description}</p>
           {kind !== 'hub' && <Link className="tools-back" href={planningPath(locale, 'hub')}>
             ← {en ? 'All planning tools' : 'Toate instrumentele'}</Link>}
-        </div>
+        </div><AIVisual kind="planning" locale={locale}/></div>
       </section>
       <section className="tools-content">
+        <nav className="tool-tabs" aria-label={en?'Planning tools':'Instrumente de planificare'}>
+          {(['hub',...categories] as PlanningToolKind[]).map(item=><Link key={item} href={planningPath(locale,item)} aria-current={kind===item?'page':undefined}>{item==='hub'?(en?'All tools':'Toate instrumentele'):copy[locale][item].title.split(',')[0]}</Link>)}
+        </nav>
         {children}
       </section>
+      <RelatedNavigation locale={locale} context="resource" current={path}/>
     </main>
-    <footer className="site-footer tools-footer">
-      <p>BRIGITTA / {en ? 'Personal planning tools' : 'Instrumente personale de planificare'}</p>
-      <nav aria-label={en ? 'Footer links' : 'Linkuri utile'}>
-        <Link href={en ? '/en' : '/'}>{en ? 'Home' : 'Acasă'}</Link>
-        <Link href={planningPath(locale, 'hub')}>{en ? 'Planning tools' : 'Instrumente'}</Link>
-        <Link href={en ? '/en/booking' : '/rezervare'}>{en ? 'Contact' : 'Contact'}</Link>
-        <Link href="/confidentialitate" hrefLang="ro">{en ? 'Privacy (RO)' : 'Confidențialitate'}</Link>
-      </nav>
-    </footer>
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: jsonLD(structuredData(path, copy[locale][kind].title, false, siteContent, false, false)),
     }}/>

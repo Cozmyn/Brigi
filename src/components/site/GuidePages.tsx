@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { RelatedNavigation } from './RelatedNavigation'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { getSiteContent } from '@/lib/cms'
 import { getPublicArticle, getPublicArticles, type ArticleLocale } from '@/lib/public-articles'
@@ -28,25 +29,8 @@ function ArticleFigure({ image }: { image: ArticleImage }) {
   </figure>
 }
 
-function GuideShell({ locale, children }: { locale: ArticleLocale; children: ReactNode }) {
-  const home = locale === 'en' ? '/en' : '/'
-  const hub = locale === 'en' ? '/en/ghiduri' : '/ghiduri'
-  const booking = locale === 'en' ? '/en/booking' : '/rezervare'
-  return <>
-    <header className="site-header">
-      <Link className="wordmark" href={home}>BRIGITTA<span className="brand-dot" /></Link>
-      <nav aria-label={locale === 'en' ? 'Guides navigation' : 'Navigare ghiduri'}>
-        <Link href={hub}>{locale === 'en' ? 'Guides' : 'Ghiduri'}</Link>
-      </nav>
-      <Link className="header-cta" href={booking}>{locale === 'en' ? 'Check availability' : 'Verifică disponibilitatea'}</Link>
-    </header>
-    <main id="main">{children}</main>
-    <footer className="site-footer"><nav aria-label={locale === 'en' ? 'Footer' : 'Subsol'}>
-      <Link href={home}>{locale === 'en' ? 'Home' : 'Acasă'}</Link>{' · '}
-      <Link href={hub}>{locale === 'en' ? 'Guides' : 'Ghiduri'}</Link>{' · '}
-      <Link href="/confidentialitate">{locale === 'en' ? 'Privacy notice (RO)' : 'Confidențialitate'}</Link>
-    </nav></footer>
-  </>
+function GuideShell({locale, children}: {locale:ArticleLocale;children:ReactNode}) {
+  return <main id="main">{children}<RelatedNavigation locale={locale} context="resource"/></main>
 }
 
 export async function guideHubMetadata(locale: ArticleLocale) {

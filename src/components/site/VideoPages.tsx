@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { RelatedNavigation } from './RelatedNavigation'
 import { notFound } from 'next/navigation'
 import {
   getPublicVideos, getPublicVideo, videoIsIndexable, videoMetadata, videoStructuredData,
@@ -19,31 +20,10 @@ export function videoContextLabel(video: PublicVideo, locale: VideoLocale): stri
     other: en ? 'Recording' : 'Înregistrare',
   } as const)[video.recordingContext]
 }
-function Shell({ locale, children }: { locale: VideoLocale; children: ReactNode }) {
-  const en = locale === 'en'
-  const home = en ? '/en' : '/'
-  const hub = en ? '/en/video' : '/video'
-  const book = en ? '/en/booking' : '/rezervare'
-  return <>
-    <header className="site-header">
-      <Link className="skip-link" href="#main">{en ? 'Skip to content' : 'Sari la conținut'}</Link>
-      <Link className="wordmark" href={home}>BRIGITTA<span className="brand-dot" /></Link>
-      <nav className="desktop-nav" aria-label={en ? 'Page navigation' : 'Navigație pagină'}>
-        <Link href={hub}>{en ? 'Recordings' : 'Înregistrări'}</Link>
-        <Link href={home}>{en ? 'Home' : 'Acasă'}</Link>
-      </nav>
-      <Link className="header-cta" href={book}>{en ? 'Check availability' : 'Verifică disponibilitatea'} ↗</Link>
-    </header>
-    <main id="main">{children}</main>
-    <footer className="site-footer video-footer">
-      <nav aria-label={en ? 'Footer navigation' : 'Navigație subsol'}>
-        <Link href={home}>{en ? 'Home' : 'Acasă'}</Link>
-        <Link href={hub}>{en ? 'Recordings' : 'Înregistrări'}</Link>
-        <Link href={book}>{en ? 'Contact' : 'Contact'}</Link>
-      </nav>
-    </footer>
-  </>
+function Shell({locale, children}: {locale:VideoLocale;children:ReactNode}) {
+  return <main id="main">{children}<RelatedNavigation locale={locale} context="portfolio"/></main>
 }
+
 export async function videoHubMetadata(locale: VideoLocale) {
   const [videos, others] = await Promise.all([
     getPublicVideos(locale), getPublicVideos(locale === 'ro' ? 'en' : 'ro'),

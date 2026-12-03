@@ -5,6 +5,9 @@ import { getCMS, getHomeSEO, getPublicPages, getSiteContent } from '@/lib/cms'
 import { pageMetadata, jsonLD, structuredData } from '@/lib/seo'
 import { verifiedStaticPair } from '@/lib/hreflang'
 import { publishedPageLanguagePair } from '@/lib/public-page-alternates'
+import { HomePage } from '@/components/site/HomePage'
+import { RelatedNavigation } from '@/components/site/RelatedNavigation'
+import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ArtistVisual } from '@/components/site/ArtistVisual'
 import { BookingForm } from '@/components/site/BookingForm'
 import { RichText } from '@/components/site/RichText'
@@ -37,7 +40,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EnglishPage({ params, searchParams }: Props) {
   const slug = (await params).slug?.join('/') || ''
   const c = await getSiteContent('en')
-  const ro = await getSiteContent()
   const pages = await getPublicPages('en', true)
   const page = pages.find((p) => p.slug === slug)
   if (slug && slug !== 'booking' && !page) {
@@ -69,84 +71,14 @@ export default async function EnglishPage({ params, searchParams }: Props) {
   )
   for (const entity of graph['@graph'])
     if (entity['@type'] === 'WebPage') entity.inLanguage = 'en-GB'
+  if (!slug) return <><main id="main"><HomePage locale="en"/></main><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(graph)}}/></>
   return (
     <>
-      <header className="site-header">
-        <Link className="wordmark" href="/en">
-          BRIGITTA
-          <span className="brand-dot" />
-        </Link>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/en">Home</Link>
-          {!!c.packages.length && <Link href="/en#pachete">Packages</Link>}
-          <Link href="/en/instrumente">Planning tools</Link>
-          <Link href="/">Română</Link>
-        </nav>
-        <details className="mobile-menu">
-          <summary aria-label="Open navigation"><span /><span /><span className="sr-only">Menu</span></summary>
-          <nav aria-label="Mobile navigation">
-            <Link href="/en">Home</Link>
-            {!!c.packages.length && <Link href="/en#pachete">Packages</Link>}
-            <Link href="/en/booking">Check availability</Link>
-            <Link href="/en/instrumente">Planning tools</Link>
-            <Link href="/">Română</Link>
-          </nav>
-        </details>
-        <Link className="header-cta" href="/en/booking">
-          Check availability ↗
-        </Link>
-      </header>
       <main id="main">
-        {!slug ? (
-          <>
-            <section className="hero">
-              <div className="hero-copy">
-                <p className="eyebrow">{c.hero.kicker}</p>
-                <h1 className="hero-title">
-                  <span className="hero-name">{c.hero.title[0]}</span>
-                  <br />
-                  <em>{c.hero.title[1]}</em>
-                </h1>
-                <p className="hero-description">{c.hero.description}</p>
-                <div className="hero-actions">
-                  <Link className="button" href="/en/booking">
-                    Check availability ↗
-                  </Link>
-                  {c.artist.phone && (
-                    <a className="text-link" href={`tel:${c.artist.phone.replace(/[^+\d]/g, '')}`}>
-                      Call now ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-              <ArtistVisual priority photo={c.photos.hero.src ? c.photos.hero : ro.photos.hero} />
-            </section>
-            <section className="section">
-              <p className="eyebrow">Brigitta / Live vocals</p>
-              <h2>Romanian and international music.</h2>
-              <p>{c.artist.biography}</p>
-              {pages.length > 0 && (
-                <div className="event-list">
-                  {pages.map((p) => (
-                    <Link className="event-row" key={p.slug} href={`/en/${p.slug}`}>
-                      <h3>{p.title}</h3>
-                      <p>{p.intro}</p>
-                      <span>↗</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </section>
-            <Packages content={c} locale="en" />
-          </>
-        ) : page ? (
+        {page ? (
           <article className="inner-page">
             <section className="inner-hero">
-              <nav className="breadcrumbs">
-                <Link href="/en">Brigitta</Link>
-                <span>/</span>
-                <span>{page.title}</span>
-              </nav>
+              <Breadcrumbs locale="en" title={page.title} parents={page.type==='service'?[{label:'Events',href:'/en/events'}]:[]}/>
               <p className="eyebrow">Brigitta / Live vocalist</p>
               <h1>{page.h1}</h1>
               <p className="intro">{page.intro}</p>
@@ -161,7 +93,7 @@ export default async function EnglishPage({ params, searchParams }: Props) {
                   {s.body.split('\n\n').map((p, j) => (
                     <p key={j}>{p}</p>
                   ))}
-                  {s.image && <ArtistVisual photo={s.image} variant="editorial" />}
+                  {s.image && <ArtistVisual photo={s.image} variant="editorial" locale="en" />}
                 </section>
               ))}
               {!!page.richText && <RichText data={page.richText} />}
@@ -203,26 +135,8 @@ export default async function EnglishPage({ params, searchParams }: Props) {
             selectedPackageName={selected?.name}
           />
         </section>
+        <RelatedNavigation locale="en" current={`/en/${slug}`}/>
       </main>
-      <footer className="site-footer">
-        <div className="footer-top">
-          <Link className="wordmark" href="/en">
-            BRIGITTA
-          </Link>
-          <p>{c.footerText}</p>
-          <div className="footer-contact">
-            {c.artist.email && <a href={`mailto:${c.artist.email}`}>{c.artist.email}</a>}
-            <Link href="/">Română</Link>
-            <Link href="/confidentialitate" hrefLang="ro">
-              Privacy notice (RO)
-            </Link>
-          </div>
-        </div>
-      </footer>
-      <div className="mobile-contact">
-        {c.artist.phone && <a href={`tel:${c.artist.phone.replace(/[^+\d]/g, '')}`}>Call now ↗</a>}
-        <Link href="/en/booking">Request a quote ↗</Link>
-      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLD(graph) }} />
     </>
   )

@@ -1,6 +1,4 @@
 import { HomePage } from '@/components/site/HomePage'
-import { SiteFooter } from '@/components/site/SiteFooter'
-import { SiteHeader } from '@/components/site/SiteHeader'
 import { getHomeSEO, getSiteContent } from '@/lib/cms'
 import { verifiedStaticPair } from '@/lib/hreflang'
 import { jsonLD, pageMetadata, structuredData } from '@/lib/seo'
@@ -25,11 +23,9 @@ export default async function Page() {
   const c = await getSiteContent()
   return (
     <>
-      <SiteHeader />
       <main id="main">
         <HomePage />
       </main>
-      <SiteFooter />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

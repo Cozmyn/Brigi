@@ -51,7 +51,7 @@ function pageItem(page: EditorialPage, locale: 'ro' | 'en', opposite: EditorialP
   }
 }
 const publicPage = (page: EditorialPage, locale: 'ro' | 'en', hasMedia: boolean) =>
-  !['ghiduri', 'formate', 'parteneri', 'studii-de-caz'].includes(page.slug) &&
+  !['ghiduri', 'formate', 'parteneri', 'studii-de-caz','video','instrumente','evenimente','portofoliu','resurse','intrebari-frecvente','events','portfolio','resources','faq'].includes(page.slug) &&
   (page.type !== 'media' || hasMedia) &&
   isSelfCanonical((locale === 'en' ? '/en/' : '/') + page.slug, page.seo)
 
@@ -140,6 +140,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publicEn = english.filter((page) => publicPage(page, 'en', Boolean(c.media.length)))
   const homeLanguages = verifiedStaticPair('/', '/en', home, englishHome)
   const bookingLanguages = verifiedStaticPair('/rezervare', '/en/booking')
+  const hubEntries: MetadataRoute.Sitemap = []
+  const englishContent = await getSiteContent('en')
+  const roPortfolio = Boolean((c.visibility?.media !== false && (roVideos.length || c.media.length)) || entityLists.ro['case-studies'].length)
+  const enPortfolio = Boolean((englishContent.visibility?.media !== false && (enVideos.length || englishContent.media.length)) || entityLists.en['case-studies'].length)
+  for (const [ro,en,roReady,enReady] of [
+    ['/evenimente','/en/events',true,true],
+    ['/resurse','/en/resources',true,true],
+    ['/portofoliu','/en/portfolio',roPortfolio,enPortfolio],
+    ['/intrebari-frecvente','/en/faq',Boolean(c.faqs?.length),Boolean(englishContent.faqs?.length)],
+  ] as const) {
+    const languages = roReady && enReady ? verifiedStaticPair(ro,en) : undefined
+    if (roReady) hubEntries.push({url:new URL(ro,siteURL).href,...(languages?{alternates:{languages}}:{})})
+    if (enReady) hubEntries.push({url:new URL(en,siteURL).href,...(languages?{alternates:{languages}}:{})})
+  }
   const entries: MetadataRoute.Sitemap = [
     ...(isSelfCanonical('/', home) ? [{ url: new URL('/', siteURL).href,
       ...(homeLanguages ? { alternates: { languages: homeLanguages } } : {}) }] : []),
@@ -155,6 +169,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entities,
     ...videoEntries,
     ...toolEntries,
+    ...hubEntries,
   ]
   const seen = new Set<string>()
   return entries.filter((entry) => {
