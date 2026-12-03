@@ -19,3 +19,5 @@ git pull --ff-only origin main && bash scripts/update-cpanel.sh
 ```
 
 The helper reads GitHub's artifact metadata, matches the exact commit, verifies the GitHub SHA-256 digest, runs the existing atomic deploy and preserves uploads, configuration and prior releases. If GitHub public API rate limits anonymous requests, use a securely entered read-only Actions token. The production index gate is never changed automatically.
+
+Portfolio search and filters only use published recordings and approved case studies. Repertoire search uses the CMS song list. Guide cards prefer approved social or section photographs, falling back to explicitly labelled AI illustrations. Replace placeholder visuals by approving and selecting the corresponding CMS media. The planning illustration used on generic hub pages can also be replaced in the local asset/component. The six temporary illustrations share a small WebP contact sheet, not a high-resolution photographic portfolio.

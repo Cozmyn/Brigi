@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AIVisual } from './AIVisual'
+import { GuideCard } from './GuideCard'
 import { Breadcrumbs } from './Breadcrumbs'
 import { RelatedNavigation } from './RelatedNavigation'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -61,10 +62,7 @@ export async function GuideHubPage({ locale }: { locale: ArticleLocale }) {
     </Link>
   </div><AIVisual kind="planning" locale={locale}/></div></section><section className="section editorial-body">
     {!articles.length && <p>{locale === 'en' ? 'No approved guides have been published yet.' : 'Nu există încă ghiduri aprobate și publicate.'}</p>}
-    {articles.map((article) => <article className="editorial-section" key={article.id}>
-      <h2><Link href={article.path}>{article.title}</Link></h2>
-      <p>{article.summary}</p>
-    </article>)}
+    <div className="resource-card-grid">{articles.map(article=><GuideCard article={article} key={article.id}/>)}</div>
   </section></GuideShell>
 }
 
@@ -98,6 +96,7 @@ export async function GuideArticlePage({ locale, slug }: { locale: ArticleLocale
       <p>{locale === 'en' ? 'Published' : 'Publicat'}: <time dateTime={article.publishedAt}>{article.publishedAt?.slice(0, 10)}</time>{' · '}
         {locale === 'en' ? 'Reviewed' : 'Revizuit'}: <time dateTime={article.reviewedAt}>{article.reviewedAt?.slice(0, 10)}</time></p>
       {separateSocial && references.socialImage && <ArticleFigure image={references.socialImage} />}
+      {!references.socialImage && !references.sectionImages.some(Boolean) && <AIVisual kind="planning" locale={locale}/>}
     </header>
     <div className="section editorial-body">
       {article.sections?.map((section, index) => <section className="editorial-section" key={index}>

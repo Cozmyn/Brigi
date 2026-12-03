@@ -13,6 +13,9 @@ import { Packages } from './Packages'
 import { RelatedNavigation } from './RelatedNavigation'
 import { VideoPlayer } from './VideoPlayer'
 import { MediaSection } from './MediaSection'
+import { GuideCard } from './GuideCard'
+import { PortfolioGrid, type PortfolioItem } from './PortfolioGrid'
+import { readApprovedArticleImage } from '@/lib/article-references'
 
 const copy = {
   ro: {
@@ -46,6 +49,13 @@ export async function HubPage({locale,kind}:{locale:Locale;kind:HubKind}) {
   const en=locale==='en'
   const [c,nav,guides,videos,cases]=await Promise.all([getSiteContent(locale),getSiteNavigation(locale),
     getPublicArticles(locale),getPublicVideos(locale),getPublicEntities('case-studies',locale)])
+  const portfolioItems:PortfolioItem[]=kind==='portfolio' ? [
+    ...(c.visibility.media ? videos.map(video=>({path:video.path,title:video.title,summary:video.description,kind:'video' as const,photo:video.thumbnail})) : []),
+    ...await Promise.all(cases.map(async item=>({
+      path:item.path,title:item.document.title,summary:item.document.summary || '',kind:'case' as const,
+      photo:await readApprovedArticleImage(item.document.seo?.image) || undefined,
+    }))),
+  ] : []
   const [title,description]=copy[locale][kind]
   const path=hubPaths[locale][kind]
   const graph=structuredData(path,title,kind==='faq'?c.faqs:false,c,false,kind==='events')
@@ -70,12 +80,10 @@ export async function HubPage({locale,kind}:{locale:Locale;kind:HubKind}) {
       {c.visibility.media && videos.length>0 && <div className="portfolio-block">
         <h2>{en?'Published recordings':'Înregistrări publicate'}</h2>
         <VideoPlayer video={videos[0]} locale={locale}/>
-        <div className="related-grid">{videos.map(v=><Link key={v.id} href={v.path}>{v.title} →</Link>)}</div>
         <Link className="text-link" href={nav.recordingsLink.href}>{en?'All recordings':'Toate înregistrările'} →</Link>
       </div>}
       {c.visibility.media && !videos.length && <MediaSection items={c.media} locale={locale}/>}
-      {cases.length>0 && <div className="portfolio-block"><h2>{en?'Published case studies':'Studii de caz publicate'}</h2><div className="resource-card-grid">
-        {cases.map(item=><Link className="resource-card" key={item.document.id} href={item.path}><h3>{item.document.title}</h3><p>{item.document.summary}</p><span className="card-link">{en?'Read more':'Citește mai mult'} →</span></Link>)}</div></div>}
+      {portfolioItems.length>0 && <PortfolioGrid items={portfolioItems} locale={locale}/>}
       {(!c.visibility.media || !videos.length) && !cases.length && (!c.visibility.media || !c.media.length) && <p className="empty-note">{en?'Approved recordings and case studies will be added here. You can already ask about the repertoire and event formats.':'Înregistrările și studiile de caz aprobate vor fi adăugate aici. Între timp, poți discuta despre repertoriu și formatul muzical.'}</p>}
     </section>}
     {kind==='resources' && <>
@@ -85,7 +93,7 @@ export async function HubPage({locale,kind}:{locale:Locale;kind:HubKind}) {
         <Link className="event-card" href={nav.hubs.faq}><AIVisual kind="planning" locale={locale}/><div className="event-card-copy"><h3>{en?'Frequently asked questions':'Întrebări frecvente'}</h3><span className="card-link">{en?'Read answers':'Vezi răspunsurile'} →</span></div></Link>
       </div></section>
       {guides.length>0 && <section className="section"><div className="section-heading split-heading"><h2>{en?'Useful guides':'Ghiduri utile'}</h2><Link className="text-link" href={nav.guideLink.href}>{en?'All guides':'Toate ghidurile'} →</Link></div><div className="resource-card-grid">
-        {guides.map(g=><Link className="resource-card image-resource-card" key={g.id} href={g.path}><AIVisual kind="planning" locale={locale}/><div className="resource-card-body"><h3>{g.title}</h3><p>{g.summary}</p><span className="card-link">{en?'Read guide':'Citește ghidul'} →</span></div></Link>)}
+        {guides.map(g=><GuideCard article={g} key={g.id}/>)}
       </div></section>}
     </>}
     {kind==='faq' && <section className="section faq-hub"><div className="faq-list">

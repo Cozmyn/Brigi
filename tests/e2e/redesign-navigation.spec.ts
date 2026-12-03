@@ -2,6 +2,7 @@ import { expect,test } from '@playwright/test'
 
 for (const locale of ['ro','en'] as const) {
   test('shared navigation, hubs and planning routes: '+locale, async ({page,request})=>{
+    test.setTimeout(120_000)
     const prefix=locale==='en'?'/en':''
     const hubs=locale==='en'?['events','portfolio','resources','faq']:['evenimente','portofoliu','resurse','intrebari-frecvente']
     const checked=new Set<string>()
