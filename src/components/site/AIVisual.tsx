@@ -13,6 +13,6 @@ export function AIVisual({kind,locale='ro',photo,priority=false}:{
       unoptimized={!photo?.src} priority={priority}
       sizes="(max-width:760px) 100vw, (max-width:1100px) 50vw, 600px"
       style={{objectFit:'cover',objectPosition:photo?.position || (kind==='hero'?'42% center':'center')}}/>
-    {!photo?.src && <span className="ai-disclosure">{locale==='en'?'AI-generated image':'Imagine generată cu AI'}</span>}
+    {!photo?.src && <span className="ai-disclosure">{kind==='hero'?(locale==='en'?'AI-generated image · illustrative model':'Imagine generată cu AI · model ilustrativ'):(locale==='en'?'AI-generated image':'Imagine generată cu AI')}</span>}
   </div>
 }

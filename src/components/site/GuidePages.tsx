@@ -83,7 +83,9 @@ export async function guideArticleMetadata(locale: ArticleLocale, slug: string) 
 
 export async function GuideArticlePage({ locale, slug }: { locale: ArticleLocale; slug: string }) {
   const article = await guideOrRedirect(locale, slug)
-  const [references, services] = await Promise.all([resolveArticleReferences(article), articleRelatedServices(article)])
+  const [references, services, guides] = await Promise.all([resolveArticleReferences(article), articleRelatedServices(article), getPublicArticles(locale)])
+  const pageIDs=new Set(references.relatedPages.map(page=>page.id))
+  const related=guides.filter(candidate=>candidate.id!==article.id).map(candidate=>({article:candidate,score:(candidate.relatedPages||[]).filter(page=>pageIDs.has(typeof page==='number'?page:page.id)).length*3+Number(candidate.topic===article.topic)})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(item=>item.article)
   const hub = locale === 'en' ? '/en/ghiduri' : '/ghiduri'
   const scenario=isScenarioGuide(article.slug)
   const cover=references.socialImage || references.sectionImages.find(Boolean) || illustrationFor(guideVisual(article.slug),locale)
@@ -126,6 +128,10 @@ export async function GuideArticlePage({ locale, slug }: { locale: ArticleLocale
         {locale === 'en' ? 'Discuss music for your event' : 'Discută despre muzica evenimentului tău'}
       </Link>
     </div>
+    <section className="section article-next"><div className="section-heading split-heading"><div><p className="eyebrow">{locale==='en'?'Next steps':'Continuă planificarea'}</p><h2>{locale==='en'?'Put the ideas into practice':'Transformă ideile în programul tău'}</h2></div><Link href={hub} className="text-link">{locale==='en'?'All guides':'Toate ghidurile'} →</Link></div>
+      <div className="article-actions"><Link href={locale==='en'?'/en/instrumente/planner':'/instrumente/planner'} className="small-resource-card">{locale==='en'?'Open event planner':'Deschide plannerul de eveniment'} →</Link><Link href={locale==='en'?'/en/instrumente/estimator':'/instrumente/estimator'} className="small-resource-card">{locale==='en'?'Estimate your budget':'Calculează bugetul'} →</Link><Link href={locale==='en'?'/en/booking':'/rezervare'} className="small-resource-card">{locale==='en'?'Check availability':'Verifică disponibilitatea'} →</Link></div>
+      {related.length>0&&<div className="resource-card-grid">{related.map(candidate=><GuideCard article={candidate} key={candidate.id}/>)}</div>}
+    </section>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLD(articleStructuredData(article, cover)) }} />
   </article></GuideShell>
 }

@@ -561,3 +561,8 @@ h3 {font-size:clamp(17px,1.8vw,22px);font-weight:750}
   .event-card--photo {min-height:165px}
   .event-card--photo h3 {font-size:14px}
 }
+
+.article-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.article-next .resource-card-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.inner-page .inner-hero>.ai-illustration {max-width:780px;margin-top:18px}
+@media(max-width:760px){.article-actions,.article-next .resource-card-grid{grid-template-columns:minmax(0,1fr)}}

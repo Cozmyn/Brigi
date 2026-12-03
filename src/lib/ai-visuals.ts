@@ -17,7 +17,7 @@ export function illustrationFor(kind:VisualKind,locale:Locale='ro') {
     width:visual.width,height:visual.height,caption:label}
 }
 export function eventVisual(slug:string):VisualKind {
-  if (/botez|christen|baptism|ceremony/.test(slug)) return 'baptism'
+  if ((/botez|christen|baptism/.test(slug) || slug==='ceremony')) return 'baptism'
   if (/corporate|gala/.test(slug)) return 'corporate'
   if (/privat|anivers|anniversary|party|other/.test(slug)) return 'private'
   if (/nunt|wedding|ceremon|cununie|miri|dans/.test(slug)) return 'wedding'
